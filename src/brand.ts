@@ -5,8 +5,11 @@ export const BRAND = {
   tagline: 'your personal assistant',
   /** Spoken-reply config: apps read this from the package, never hardcoded. */
   voice: {
-    tts: 'groq:playai-tts',
-    voice: 'Arista-PlayAI',
+    // playai-tts was decommissioned by Groq on 2025-12-31; Orpheus is the
+    // recommended replacement (note: first use needs one-time terms acceptance
+    // by the org admin in the Groq console).
+    tts: 'groq:orpheus-v1-english',
+    voice: 'hannah',
     fallback: 'device',
   },
 } as const
