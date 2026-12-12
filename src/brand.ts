@@ -8,7 +8,7 @@ export const BRAND = {
     // playai-tts was decommissioned by Groq on 2025-12-31; Orpheus is the
     // recommended replacement (note: first use needs one-time terms acceptance
     // by the org admin in the Groq console).
-    tts: 'groq:orpheus-v1-english',
+    tts: 'groq:canopylabs/orpheus-v1-english',
     voice: 'hannah',
     fallback: 'device',
   },
