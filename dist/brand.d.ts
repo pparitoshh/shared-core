@@ -3,8 +3,8 @@ export declare const BRAND: {
     readonly tagline: "your personal assistant";
     /** Spoken-reply config: apps read this from the package, never hardcoded. */
     readonly voice: {
-        readonly tts: "groq:playai-tts";
-        readonly voice: "Arista-PlayAI";
+        readonly tts: "groq:orpheus-v1-english";
+        readonly voice: "hannah";
         readonly fallback: "device";
     };
 };

@@ -397,7 +397,7 @@ export function releaseWakeLock(lock) {
 // Currently-playing PlayAI TTS element — cancelSpeaking() pauses it.
 let currentAudio = null;
 /**
- * Speak a bot reply through the app's TTS proxy (Groq playai-tts, base64 wav in
+ * Speak a bot reply through the app's TTS proxy (Groq Orpheus TTS, base64 wav in
  * a JSON envelope), falling back to the device speechSynthesis voice on any
  * failure: 429/quota, proxy error, timeout (10s) or unsupported environment.
  * Interruptible via cancelSpeaking().
