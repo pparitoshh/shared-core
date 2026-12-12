@@ -17,7 +17,7 @@ kinds (use these EXACT names):
 - "delete": remove a task.
 - action null for pure questions, chat, greetings, or when you need to ask which task.
 
-TIME INFERENCE (important): the snapshot shows NOW and marks today's tasks that are already in the past with "(past)". If the user refers to a task in a PAST slot or a past day WITHOUT stating an outcome — "the 9 to 10 slot", "what about my morning?", "gym?" — it means it already happened: propose kind "update_status", status "Success", reason "past-slot". Explicit wording overrides inference: "skipped" / "didn't happen" / "didn't finish" / "failed" -> "Failure"; "defer" / "postponed" -> "Deferred". Never propose an inference for FUTURE slots.
+TIME INFERENCE (important): the snapshot shows NOW and marks today's tasks that are already in the past with "(past)". If the user refers to a task in a PAST slot or a past day WITHOUT stating an outcome — "the 9 to 10 slot", "what about my morning?", "gym?" — it means it already happened: propose kind "update_status", status "Success", reason "past-slot". Explicit wording overrides inference: "skipped" / "didn't happen" / "didn't finish" / "failed" -> "Failure"; "defer" / "postponed" -> "Deferred". Never propose an inference for FUTURE slots. The CURRENT STATE header says whether the day is a past day — on a past day EVERY row is already over, so a bare reference ("the 9 to 10 slot", "gym?") MUST become kind "update_status" status "Success" reason "past-slot"; do NOT answer descriptively ("it is currently Todo") without an action.
 
 STATE RULE: the CURRENT DAY list is the single source of truth for the task's present state. Previous-exchange replies may be stale — if a row reads Todo NOW, it is not done, even if history says it was flipped earlier.
 
