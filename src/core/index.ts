@@ -1,8 +1,6 @@
 export const STATUSES = ['Todo', 'Success', 'Failure', 'Deferred'] as const
 export type Status = (typeof STATUSES)[number]
 
-export const STATUS_ICON: Record<Status, string> = { Todo: '⏳', Success: '✅', Failure: '❌', Deferred: '⏸' }
-
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/
 const SLOT_RE = /^\d{2}:\d{2}-\d{2}:\d{2}$/
 
@@ -25,14 +23,45 @@ export function validStatus(value: unknown): value is Status {
   return typeof value === 'string' && (STATUSES as readonly string[]).includes(value)
 }
 
-/** Normalize a loosely-typed time range ('9-10', '9:30–10', '09:00-10:30') into HH:MM-HH:MM. */
+/** One time token in any human form: '9', '09', '9:30', '930' (=9:30), '0930'. Returns null when invalid (h<=23, m<=59). */
+export function parseTimeToken(tok: string): { h: number; m: number } | null {
+  const t = tok.trim()
+  let h: number, m: number
+  const colon = t.match(/^(\d{1,2}):(\d{1,2})$/)
+  if (colon) {
+    h = Number(colon[1])
+    m = Number(colon[2])
+  } else if (/^\d{3}$/.test(t)) {
+    h = Number(t.slice(0, 1))
+    m = Number(t.slice(1))
+  } else if (/^\d{4}$/.test(t)) {
+    h = Number(t.slice(0, 2))
+    m = Number(t.slice(2))
+  } else if (/^\d{1,2}$/.test(t)) {
+    h = Number(t)
+    m = 0
+  } else return null
+  if (h > 23 || m > 59) return null
+  return { h, m }
+}
+
+/** '9' + '930' -> '09:00-09:30'; null when either token or the order is invalid. */
+export function slotFromTokens(a: string, b: string): string | null {
+  const ta = parseTimeToken(a)
+  const tb = parseTimeToken(b)
+  if (!ta || !tb) return null
+  const pad = (n: number) => String(n).padStart(2, '0')
+  const slot = `${pad(ta.h)}:${pad(ta.m)}-${pad(tb.h)}:${pad(tb.m)}`
+  return validSlot(slot) ? slot : null
+}
+
+/** Normalize a loosely-typed time range ('9-10', '9:30–10', '09:00-10:30', '9-930') into HH:MM-HH:MM. */
 export function normalizeSlot(value: unknown): string | null {
   if (typeof value !== 'string') return null
-  const m = value.trim().match(/^(\d{1,2})(?::(\d{1,2}))?\s*[-–]\s*(\d{1,2})(?::(\d{1,2}))?$/)
-  if (!m) return validSlot(value) ? value : null
-  const to = (h: string, mm: string | undefined) => `${String(Number(h)).padStart(2, '0')}:${(mm || '00').padEnd(2, '0')}`
-  const slot = `${to(m[1]!, m[2])}-${to(m[3]!, m[4])}`
-  return validSlot(slot) ? slot : null
+  // '9-10', '9:30-10', '9 to 930'-style compact ('930' = 9:30) all normalize here
+  const m = value.trim().match(/^(\d{1,2}(?::\d{1,2})?|\d{3,4})\s*[-–]\s*(\d{1,2}(?::\d{1,2})?|\d{3,4})$/)
+  if (m) return slotFromTokens(m[1], m[2])
+  return validSlot(value) ? value : null
 }
 
 /** One task row as stored by the consuming apps (generic shape, no schema assumptions). */

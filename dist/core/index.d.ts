@@ -1,10 +1,16 @@
 export declare const STATUSES: readonly ["Todo", "Success", "Failure", "Deferred"];
 export type Status = (typeof STATUSES)[number];
-export declare const STATUS_ICON: Record<Status, string>;
 export declare function validDate(value: unknown): value is string;
 export declare function validSlot(value: unknown): value is string;
 export declare function validStatus(value: unknown): value is Status;
-/** Normalize a loosely-typed time range ('9-10', '9:30–10', '09:00-10:30') into HH:MM-HH:MM. */
+/** One time token in any human form: '9', '09', '9:30', '930' (=9:30), '0930'. Returns null when invalid (h<=23, m<=59). */
+export declare function parseTimeToken(tok: string): {
+    h: number;
+    m: number;
+} | null;
+/** '9' + '930' -> '09:00-09:30'; null when either token or the order is invalid. */
+export declare function slotFromTokens(a: string, b: string): string | null;
+/** Normalize a loosely-typed time range ('9-10', '9:30–10', '09:00-10:30', '9-930') into HH:MM-HH:MM. */
 export declare function normalizeSlot(value: unknown): string | null;
 /** One task row as stored by the consuming apps (generic shape, no schema assumptions). */
 export type TaskRow = {

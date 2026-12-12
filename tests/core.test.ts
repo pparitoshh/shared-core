@@ -1,7 +1,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { parseJSON } from '../src/ai/index.js'
-import { validDate, validSlot, validStatus, normalizeSlot, summarize, STATUS_ICON } from '../src/core/index.js'
+import { validDate, validSlot, validStatus, normalizeSlot, summarize, parseTimeToken, slotFromTokens } from '../src/core/index.js'
+import { STATUS_ICON } from '../src/agent/index.js'
 
 test('parseJSON: plain JSON object', () => {
   assert.deepEqual(parseJSON('{"reply":"hi"}'), { reply: 'hi' })
@@ -70,9 +71,23 @@ test('normalizeSlot: loose input becomes canonical', () => {
   assert.equal(normalizeSlot('9 – 10'), '09:00-10:00')
   assert.equal(normalizeSlot('18-19'), '18:00-19:00')
   assert.equal(normalizeSlot('09:00-10:30'), '09:00-10:30')
+  assert.equal(normalizeSlot('9-930'), '09:00-09:30') // compact tokens: '930' = 9:30
+  assert.equal(normalizeSlot('930-10'), '09:30-10:00')
   assert.equal(normalizeSlot('10-9'), null)
   assert.equal(normalizeSlot('25-26'), null)
   assert.equal(normalizeSlot(null), null)
+})
+
+test('parseTimeToken / slotFromTokens: human time forms', () => {
+  assert.deepEqual(parseTimeToken('930'), { h: 9, m: 30 })
+  assert.deepEqual(parseTimeToken('0930'), { h: 9, m: 30 })
+  assert.deepEqual(parseTimeToken('9'), { h: 9, m: 0 })
+  assert.deepEqual(parseTimeToken('9:30'), { h: 9, m: 30 })
+  assert.equal(parseTimeToken('2530'), null)
+  assert.equal(parseTimeToken('966'), null)
+  assert.equal(slotFromTokens('9', '930'), '09:00-09:30')
+  assert.equal(slotFromTokens('9:30', '10'), '09:30-10:00')
+  assert.equal(slotFromTokens('10', '9'), null)
 })
 
 test('summarize: counts by status, ignores invalid rows', () => {
