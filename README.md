@@ -23,6 +23,7 @@ Shared pure-logic core for the pparitoshh apps (Horarium, HausKasse, MLQuest, Ir
 | `@pparitoshh/shared-core/dates` | Local-time day keys: `localDate`, `shiftDay`, `weekStart`, `prettyDay`, `prettyWeekRange`, `dayWeekday` |
 | `@pparitoshh/shared-core/recurring` | Pattern matching: `PATTERNS`, `matchesDay`, `matchingTemplates`, `buildRecurringRows` |
 | `@pparitoshh/shared-core/stt` | Groq Whisper transcription: `transcribe`, `extFromType`, hallucination filter |
+| `@pparitoshh/shared-core/voice` | Voice conversation plumbing (browser, no UI): `listenWhisper` (MediaRecorder + adaptive silence detection), `listenWebSpeech`, `speak`, wake lock, plus the pure `TurnTracker`/`buildTranscript`/`cleanSpeechText` decision core — unit-tested in node |
 
 All modules are also re-exported from the root entry.
 

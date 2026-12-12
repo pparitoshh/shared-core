@@ -73,3 +73,17 @@ npm install @pparitoshh/shared-core@github:pparitoshh/shared-core#v0.1.0
 # package release:
 npm version patch && git push --tags
 ```
+
+## Voice module (v0.2.0)
+
+`@pparitoshh/shared-core/voice` owns the hands-free voice plumbing: one-turn
+capture (`listenWhisper` with the 350ms adaptive noise floor + ~1s silence
+turn-end), the Web Speech fallback (`listenWebSpeech`), spoken replies
+(`speak`/`isSpeaking`/`cancelSpeaking`), wake lock, and the pure decision core
+(`TurnTracker`, `buildTranscript`, `cleanSpeechText`, `recorderMime`,
+`speechThreshold`) with node tests in `tests/voice.test.ts`.
+
+Apps keep the UI (orb/waveform, phases, transcript) and the STT HTTP route
+(`listenWhisper` POSTs its clip to the app's `/api/chat/stt`, which uses core
+`stt.transcribe` server-side). Horarium's `lib/listen.ts` is now a pure
+re-export shim.
