@@ -43,8 +43,7 @@
   "files": ["dist", "README.md"],
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
-    "test": "tsx --test tests/*.test.ts",
-    "prepack": "npm run build"
+    "test": "tsx --test tests/*.test.ts"
   },
   "devDependencies": {
     "@types/node": "^20",

@@ -11,7 +11,7 @@ Shared pure-logic core for the pparitoshh apps (Horarium, HausKasse, MLQuest, Ir
 }
 ```
 
-(`github:<org>/<repo>#<tag>` — npm clones the repo, installs its devDeps and runs `prepare` to build `dist/`. On Vercel this needs no extra env vars. If he later adds a classic GitHub token with `write:packages`, the package can also be published to GitHub Packages (`npm.pkg.github.com`) — tradeoff: registry path is faster to install but needs `.npmrc` + `NPM_TOKEN` in every consumer and CI.)
+(`github:<org>/<repo>#<tag>` — npm clones the repo and installs the committed `dist/` directly; no build step runs on the consumer side. Note for this machine: local npm 12 runs with `allow-git=root` disabled-by-default policy, so consumer repos need a one-line `.npmrc` containing `allow-git=root`. Vercel's stock npm needs no extra config. If he later adds a classic GitHub token with `write:packages`, the package can also be published to GitHub Packages (`npm.pkg.github.com`) — tradeoff: registry path is faster to install but needs `.npmrc` + `NPM_TOKEN` in every consumer and CI.)
 
 ## Modules
 
@@ -49,6 +49,6 @@ npm test        # node:test via tsx, tests/*.test.ts
 npm run build   # tsc -> dist/
 ```
 
-Publishing a new version: bump `version` in `package.json`, commit, `git tag vX.Y.Z`, push with tags. Consumers pick the tag up via the git dependency.
+Publishing a new version: bump `version` in `package.json`, run `npm run build`, **commit `dist/`** (git-dep installs do not build), `git tag vX.Y.Z`, push with tags. Consumers pick the tag up via the git dependency.
 
 See [docs/MIGRATION.md](docs/MIGRATION.md) for what each consuming app should extract next.
