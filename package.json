@@ -15,7 +15,11 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
-    "./ai": {
+    "./brand": {
+      "types": "./dist/brand.d.ts",
+      "default": "./dist/brand.js"
+    },
+  "./ai": {
       "types": "./dist/ai/index.d.ts",
       "default": "./dist/ai/index.js"
     },
