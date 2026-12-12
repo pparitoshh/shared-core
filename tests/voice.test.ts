@@ -144,3 +144,9 @@ test('recorderMime: picks the first supported candidate, empty when none', () =>
   assert.equal(recorderMime((m) => m.startsWith('audio/mp4')), 'audio/mp4')
   assert.equal(recorderMime(() => false), '')
 })
+
+test('BRAND: the shared assistant identity is Temo', async () => {
+  const { BRAND } = await import('../src/brand.js')
+  assert.equal(BRAND.name, 'Temo')
+  assert.equal(BRAND.tagline, 'your personal assistant')
+})
