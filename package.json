@@ -1,0 +1,54 @@
+{
+  "name": "@pparitoshh/shared-core",
+  "version": "0.1.0",
+  "description": "Shared pure-logic core for the pparitoshh apps: free-tier AI chain, date math, recurring patterns, Whisper STT, and the conversational agent's deterministic parsing layers.",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/pparitoshh/shared-core.git"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./ai": {
+      "types": "./dist/ai/index.d.ts",
+      "default": "./dist/ai/index.js"
+    },
+    "./core": {
+      "types": "./dist/core/index.d.ts",
+      "default": "./dist/core/index.js"
+    },
+    "./dates": {
+      "types": "./dist/dates/index.d.ts",
+      "default": "./dist/dates/index.js"
+    },
+    "./recurring": {
+      "types": "./dist/recurring/index.d.ts",
+      "default": "./dist/recurring/index.js"
+    },
+    "./stt": {
+      "types": "./dist/stt/index.d.ts",
+      "default": "./dist/stt/index.js"
+    },
+    "./agent": {
+      "types": "./dist/agent/index.d.ts",
+      "default": "./dist/agent/index.js"
+    }
+  },
+  "files": ["dist", "README.md"],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "test": "tsx --test tests/*.test.ts",
+    "prepack": "npm run build"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "tsx": "^4.23.15",
+    "typescript": "^5"
+  }
+}
