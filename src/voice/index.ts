@@ -3,6 +3,8 @@
 // fallback per turn, spoken replies via speechSynthesis, screen wake lock and
 // interruption support. PURE CONTROLLER — no UI, no React, no app state: the
 // consuming app renders phases and owns its conversation loop.
+
+import { BRAND } from '../brand.js'
 //
 // The decision helpers (turn-end detection, transcript rebuild, speech-text
 // cleaning, MIME choice) are plain and node-testable; the browser SDK functions
@@ -356,6 +358,10 @@ export function cancelSpeaking() {
   try {
     ;(window as unknown as { speechSynthesis?: SpeechSynthesis }).speechSynthesis?.cancel()
   } catch {}
+  try {
+    currentAudio?.pause()
+  } catch {}
+  currentAudio = null
   const f = speakFinish
   speakFinish = null
   f?.()
@@ -364,7 +370,8 @@ export function cancelSpeaking() {
 /** Speak a bot reply (en-US, ~1.05 rate). Resolves when playback ends or is cancelled. */
 export function speak(text: string, rate = 1.05): Promise<void> {
   return new Promise((resolve) => {
-    const synth = (window as unknown as { speechSynthesis?: SpeechSynthesis }).speechSynthesis
+    const w = typeof window !== 'undefined' ? (window as unknown as { speechSynthesis?: SpeechSynthesis }) : undefined
+    const synth = w?.speechSynthesis
     const clean = cleanSpeechText(text)
     if (!synth || !clean) return resolve()
     try {
@@ -406,4 +413,64 @@ export function releaseWakeLock(lock: any) {
   try {
     lock?.release?.()
   } catch {}
+}
+
+// Currently-playing PlayAI TTS element — cancelSpeaking() pauses it.
+let currentAudio: HTMLAudioElement | null = null
+
+/**
+ * Speak a bot reply through the app's TTS proxy (Groq playai-tts, base64 wav in
+ * a JSON envelope), falling back to the device speechSynthesis voice on any
+ * failure: 429/quota, proxy error, timeout (10s) or unsupported environment.
+ * Interruptible via cancelSpeaking().
+ */
+export async function speakReply(text: string, opts: { ttsUrl?: string; rate?: number } = {}): Promise<void> {
+  const clean = cleanSpeechText(text)
+  if (!clean) return
+  try {
+    const ctrl = new AbortController()
+    const timer = setTimeout(() => ctrl.abort(), 10_000)
+    const r = await fetch(opts.ttsUrl || '/api/tts', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ text: clean, voice: BRAND.voice.voice }),
+      signal: ctrl.signal,
+    })
+    clearTimeout(timer)
+    if (!r.ok) throw new Error(`tts ${r.status}`)
+    const j = (await r.json().catch(() => null)) as { audio?: string; contentType?: string } | null
+    const b64 = String(j?.audio || '')
+    if (!b64) throw new Error('tts empty')
+    const bin = atob(b64)
+    const bytes = new Uint8Array(bin.length)
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i)
+    const url = URL.createObjectURL(new Blob([bytes], { type: j?.contentType || 'audio/wav' }))
+    const el = new Audio(url)
+    el.playbackRate = opts.rate ? Math.min(1.3, Math.max(0.8, opts.rate)) : 1
+    currentAudio = el
+    await new Promise<void>((resolve) => {
+      let done = false
+      const finish = () => {
+        if (!done) {
+          done = true
+          if (currentAudio === el) currentAudio = null
+          try {
+            URL.revokeObjectURL(url)
+          } catch {}
+          speakFinish = null
+          resolve()
+        }
+      }
+      speakFinish = finish
+      el.onended = finish
+      el.onerror = finish
+      // Safety net: a stuck element must never wedge the voice loop.
+      setTimeout(finish, 2000 + clean.length * 100)
+      el.play().catch(finish)
+    })
+  } catch {
+    // 429 / quota / timeout / broken proxy / no Audio element -> device voice.
+    currentAudio = null
+    await speak(text, opts.rate ?? 1.05)
+  }
 }

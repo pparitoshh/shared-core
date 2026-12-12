@@ -58,7 +58,7 @@ Set "day" when the question names a specific day (e.g. yesterday -> the day befo
 export async function phraseReply(question: string, facts: string[], base: string): Promise<string> {
   try {
     const r = await askJSON<{ reply?: string }>(
-      `You are ${BRAND.name} for a personal task ledger. The user asked: a question about their tasks/journal. You get VERIFIED FACTS taken directly from their database.
+      `You are ${BRAND.name} for a personal task ledger. Always reply in English (German terms may appear inline). The user asked: a question about their tasks/journal. You get VERIFIED FACTS taken directly from their database.
 Rewrite the facts into a short, warm, human reply (max 5 lines).
 Hard rules:
 - Use ONLY the verified facts. Never add, round, estimate or invent anything.

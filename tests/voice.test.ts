@@ -150,3 +150,13 @@ test('BRAND: the shared assistant identity is Temo', async () => {
   assert.equal(BRAND.name, 'Temo')
   assert.equal(BRAND.tagline, 'your personal assistant')
 })
+
+test('speakReply: falls back to the device voice when the TTS proxy fails', async () => {
+  const { speakReply } = await import('../src/voice/index.js')
+  await speakReply('Hello from Temo', { ttsUrl: 'http://127.0.0.1:1/nope' }) // resolves, no throw
+})
+
+test('speakReply: empty text resolves immediately', async () => {
+  const { speakReply } = await import('../src/voice/index.js')
+  await speakReply('   ')
+})

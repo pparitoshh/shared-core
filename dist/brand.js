@@ -3,4 +3,10 @@
 export const BRAND = {
     name: 'Temo',
     tagline: 'your personal assistant',
+    /** Spoken-reply config: apps read this from the package, never hardcoded. */
+    voice: {
+        tts: 'groq:playai-tts',
+        voice: 'Arista-PlayAI',
+        fallback: 'device',
+    },
 };

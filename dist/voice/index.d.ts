@@ -100,4 +100,14 @@ export declare function speak(text: string, rate?: number): Promise<void>;
 /** Screen-stay while hands-free is on (best effort — some browsers have none). */
 export declare function requestWakeLock(): Promise<any | null>;
 export declare function releaseWakeLock(lock: any): void;
+/**
+ * Speak a bot reply through the app's TTS proxy (Groq playai-tts, base64 wav in
+ * a JSON envelope), falling back to the device speechSynthesis voice on any
+ * failure: 429/quota, proxy error, timeout (10s) or unsupported environment.
+ * Interruptible via cancelSpeaking().
+ */
+export declare function speakReply(text: string, opts?: {
+    ttsUrl?: string;
+    rate?: number;
+}): Promise<void>;
 export {};

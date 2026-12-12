@@ -24,7 +24,7 @@ Shared pure-logic core for the pparitoshh apps (Horarium, HausKasse, MLQuest, Ir
 | `@pparitoshh/shared-core/recurring` | Pattern matching: `PATTERNS`, `matchesDay`, `matchingTemplates`, `buildRecurringRows` |
 | `@pparitoshh/shared-core/stt` | Groq Whisper transcription: `transcribe`, `extFromType`, hallucination filter |
 | `@pparitoshh/shared-core/voice` | Voice conversation plumbing (browser, no UI): `listenWhisper` (MediaRecorder + adaptive silence detection), `listenWebSpeech`, `speak`, wake lock, plus the pure `TurnTracker`/`buildTranscript`/`cleanSpeechText` decision core — unit-tested in node |
-| `@pparitoshh/shared-core` (root) | `BRAND` — the one assistant identity ({ name: 'Temo', tagline }) that every app's bot UI and prompts read |
+| `@pparitoshh/shared-core` (root) | `BRAND` — the one assistant identity ({ name: 'Temo', tagline }) that every app's bot UI and prompts read | — includes `voice`: { tts: 'groq:playai-tts', voice: 'Arista-PlayAI', fallback: 'device' }, read by `speakReply` in the voice module
 
 All modules are also re-exported from the root entry.
 
