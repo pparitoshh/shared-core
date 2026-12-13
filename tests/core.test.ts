@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { parseJSON } from '../src/ai/index.js'
-import { validDate, validSlot, validStatus, normalizeSlot, summarize, parseTimeToken, slotFromTokens } from '../src/core/index.js'
+import { validDate, validSlot, validStatus, normalizeSlot, summarize, parseTimeToken, slotFromTokens, pointFromToken, isPointSlot } from '../src/core/index.js'
 import { STATUS_ICON } from '../src/agent/index.js'
 
 test('parseJSON: plain JSON object', () => {
@@ -107,4 +107,40 @@ test('STATUS_ICON covers all statuses', () => {
   assert.equal(STATUS_ICON.Failure, '❌')
   assert.equal(STATUS_ICON.Deferred, '⏸')
   assert.equal(STATUS_ICON.Todo, '⏳')
+})
+
+test('v0.5.0: point slots — any minute, no end', () => {
+  assert.equal(validSlot('06:45'), true)
+  assert.equal(validSlot('09:17'), true)
+  assert.equal(validSlot('23:55'), true)
+  assert.equal(validSlot('24:00'), false)
+  assert.equal(validSlot('06:60'), false)
+  assert.equal(validSlot('06:45-07:10'), true) // ranges unchanged
+  assert.equal(isPointSlot('06:45'), true)
+  assert.equal(isPointSlot('06:45-07:10'), false)
+})
+
+test('v0.5.0: pointFromToken — arbitrary minute tokens', () => {
+  assert.equal(pointFromToken('645'), '06:45')
+  assert.equal(pointFromToken('6:47'), '06:47')
+  assert.equal(pointFromToken('0917'), '09:17')
+  assert.equal(pointFromToken('9:17'), '09:17')
+  assert.equal(pointFromToken('25'), null)
+  assert.equal(pointFromToken('6:70'), null)
+})
+
+test('v0.5.0: slotFromTokens — any minute ranges', () => {
+  assert.equal(slotFromTokens('645', '710'), '06:45-07:10')
+  assert.equal(slotFromTokens('6:50', '7:10'), '06:50-07:10')
+  assert.equal(slotFromTokens('7:10', '6:50'), null)
+})
+
+test('v0.5.0: normalizeSlot — loose point + range times', () => {
+  assert.equal(normalizeSlot('645'), '06:45')
+  assert.equal(normalizeSlot('6:47'), '06:47')
+  assert.equal(normalizeSlot('9'), '09:00')
+  assert.equal(normalizeSlot('6:45-7:10'), '06:45-07:10')
+  assert.equal(normalizeSlot('650-710'), '06:50-07:10')
+  assert.equal(normalizeSlot('junk'), null)
+  assert.equal(normalizeSlot('25:70'), null)
 })

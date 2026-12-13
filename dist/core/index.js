@@ -1,6 +1,7 @@
 export const STATUSES = ['Todo', 'Success', 'Failure', 'Deferred'];
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const SLOT_RE = /^\d{2}:\d{2}-\d{2}:\d{2}$/;
+const POINT_RE = /^\d{2}:\d{2}$/;
 export function validDate(value) {
     if (typeof value !== 'string' || !DATE_RE.test(value))
         return false;
@@ -9,7 +10,15 @@ export function validDate(value) {
     return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
 }
 export function validSlot(value) {
-    if (typeof value !== 'string' || !SLOT_RE.test(value))
+    if (typeof value !== 'string')
+        return false;
+    // point slot: a single time '06:45' (one-line status tasks) is a valid slot too
+    if (POINT_RE.test(value)) {
+        const h = Number(value.slice(0, 2));
+        const m = Number(value.slice(3));
+        return h >= 0 && h <= 23 && m >= 0 && m <= 59;
+    }
+    if (!SLOT_RE.test(value))
         return false;
     const [a, b] = value.split('-');
     const ah = Number(a.slice(0, 2)) * 60 + Number(a.slice(3));
@@ -19,6 +28,7 @@ export function validSlot(value) {
 export function validStatus(value) {
     return typeof value === 'string' && STATUSES.includes(value);
 }
+const pad = (n) => String(n).padStart(2, '0');
 /** One time token in any human form: '9', '09', '9:30', '930' (=9:30), '0930'. Returns null when invalid (h<=23, m<=59). */
 export function parseTimeToken(tok) {
     const t = tok.trim();
@@ -52,9 +62,19 @@ export function slotFromTokens(a, b) {
     const tb = parseTimeToken(b);
     if (!ta || !tb)
         return null;
-    const pad = (n) => String(n).padStart(2, '0');
     const slot = `${pad(ta.h)}:${pad(ta.m)}-${pad(tb.h)}:${pad(tb.m)}`;
     return validSlot(slot) ? slot : null;
+}
+/** One time token -> a bare point slot '06:47' (no end); null when invalid. */
+export function pointFromToken(tok) {
+    const t = parseTimeToken(tok);
+    if (!t)
+        return null;
+    return `${pad(t.h)}:${pad(t.m)}`;
+}
+/** True for a point slot ('06:45', one-line status task), false for ranges. */
+export function isPointSlot(value) {
+    return typeof value === 'string' && !value.includes('-') && validSlot(value);
 }
 /** Normalize a loosely-typed time range ('9-10', '9:30–10', '09:00-10:30', '9-930') into HH:MM-HH:MM. */
 export function normalizeSlot(value) {
@@ -64,6 +84,10 @@ export function normalizeSlot(value) {
     const m = value.trim().match(/^(\d{1,2}(?::\d{1,2})?|\d{3,4})\s*[-–]\s*(\d{1,2}(?::\d{1,2})?|\d{3,4})$/);
     if (m)
         return slotFromTokens(m[1], m[2]);
+    // single time token -> point slot: '647' / '6:47' / '06:47' -> '06:47'
+    const p = value.trim().match(/^(\d{1,2}(?::\d{1,2})?|\d{3,4})$/);
+    if (p)
+        return pointFromToken(p[1]);
     return validSlot(value) ? value : null;
 }
 /** Per-day counts for summary chips. */

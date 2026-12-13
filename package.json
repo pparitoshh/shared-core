@@ -1,6 +1,6 @@
 {
   "name": "@pparitoshh/shared-core",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Shared pure-logic core for the pparitoshh apps: free-tier AI chain, date math, recurring patterns, Whisper STT, and the conversational agent's deterministic parsing layers.",
   "type": "module",
   "license": "MIT",
@@ -19,7 +19,7 @@
       "types": "./dist/brand.d.ts",
       "default": "./dist/brand.js"
     },
-  "./ai": {
+    "./ai": {
       "types": "./dist/ai/index.d.ts",
       "default": "./dist/ai/index.js"
     },
@@ -48,7 +48,10 @@
       "default": "./dist/voice/index.js"
     }
   },
-  "files": ["dist", "README.md"],
+  "files": [
+    "dist",
+    "README.md"
+  ],
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "test": "tsx --test tests/*.test.ts"

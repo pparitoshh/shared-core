@@ -126,3 +126,8 @@ test('precheckProposal: past-slot inference flags only past slots', () => {
   const f = precheckProposal({ kind: 'update_status', status: 'Success', reason: 'past-slot', time_slot: '18-19' }, '2026-12-12', { day: '2026-12-12', hhmm: '12:00' })
   if (f.kind === 'update_status') assert.equal(f.pastSlot, false)
 })
+
+test('v0.5.0: slotEnd — a point slot ends at its own time', () => {
+  assert.equal(slotEnd('06:45'), '06:45')
+  assert.equal(slotEnd('06:45-07:10'), '07:10')
+})

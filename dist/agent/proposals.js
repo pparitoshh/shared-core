@@ -12,6 +12,9 @@ export function userNow(tzOffsetMin) {
     return { day: `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`, hhmm: `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}` };
 }
 export function slotEnd(slot) {
+    // point slot ('06:45', one-line task) ends at its own time, not midnight
+    if (!slot.includes('-'))
+        return slot.trim();
     return (slot.split('-')[1] || '00:00').trim();
 }
 /** Free-tier models write 'Failed'/'Done'/'Postponed' — normalize to the ledger's statuses. */

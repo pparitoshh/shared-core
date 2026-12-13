@@ -15,6 +15,8 @@ export function userNow(tzOffsetMin: number | null): { day: string; hhmm: string
 }
 
 export function slotEnd(slot: string): string {
+  // point slot ('06:45', one-line task) ends at its own time, not midnight
+  if (!slot.includes('-')) return slot.trim()
   return (slot.split('-')[1] || '00:00').trim()
 }
 
